@@ -8,14 +8,20 @@ on:
     - cron: "0 9 * * 1" # weekly: catch upstream drift
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: pipx install yamllint && pipx install ansible-lint
+      # full `ansible` package bundles community.general; --offline keeps lint independent of Galaxy outages
+      - run: pipx inject ansible-lint ansible
       - run: yamllint .
-      - run: ansible-lint
+      - run: ansible-lint --offline
 
   macos:
     runs-on: macos-latest

@@ -23,5 +23,7 @@ args=(--diff)
 # sudo prompt only when a human is at the keyboard
 if [ -t 0 ] && [ -z "${CI:-}" ]; then args+=(--ask-become-pass); fi
 
-ansible-galaxy collection install -r requirements.yml
+# brew's ansible bundles community.general; only hit Galaxy if it's missing
+ansible-galaxy collection list community.general 2>/dev/null | grep -q community.general \
+  || ansible-galaxy collection install -r requirements.yml
 exec ansible-playbook "${args[@]}" mac-osx.yml "$@"
