@@ -1,0 +1,13 @@
+---
+extends: relaxed
+rules:
+  line-length: disable
+  truthy: disable
+  empty-lines: disable
+  new-line-at-end-of-file: disable
+  # required by ansible-lint
+  comments:
+    min-spaces-from-content: 1
+  octal-values:
+    forbid-implicit-octal: true
+    forbid-explicit-octal: true

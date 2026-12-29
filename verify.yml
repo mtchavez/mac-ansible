@@ -1,0 +1,25 @@
+---
+# Asserts the machine looks provisioned. Run after ./setup:
+#   ansible-playbook verify.yml
+- hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    verify_commands: [brew, git, jq, rg, fish, tmux]
+    verify_paths:
+      - "{{ asdf_dir }}"
+      - "{{ dotfiles_dir }}"
+  environment:
+    PATH: "{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
+  tasks:
+    - name: Command is on PATH
+      ansible.builtin.command: "which {{ item }}"
+      changed_when: false
+      loop: "{{ verify_commands }}"
+
+    - name: Path exists
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: verify_stat
+      failed_when: not verify_stat.stat.exists
+      loop: "{{ verify_paths }}"

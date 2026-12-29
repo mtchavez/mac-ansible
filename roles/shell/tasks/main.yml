@@ -1,7 +1,7 @@
 ---
 
 - name: Install base homebrew packages
-  homebrew:
+  community.general.homebrew:
     name: "{{ item.name }}"
     install_options: "{{ item.install_options | default('') }}"
     state: latest
@@ -10,5 +10,5 @@
     - brew
     - shell
 
-- include: fish.yml
+- ansible.builtin.include_tasks: fish.yml
   when: shell_use_fish == True

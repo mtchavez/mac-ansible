@@ -2,11 +2,8 @@ all_dirs = $(shell echo "roles/$(role)/{defaults,files,handlers,library,meta,tas
 main_dirs = $(shell echo "roles/$(role)/{defaults,handlers,meta,tasks,vars}")
 PLAYBOOK_ARGS?="--diff"
 
-all: bootstrap
-
-bootstrap:
-	@echo "-----> Running setup script"
-	@sh ./script/bootstrap
+all:
+	@./setup
 
 role:
 	@if [ "$($@)" = "" ]; then echo "Role is not defined. Pass role=rolename"; exit 1; fi
@@ -16,4 +13,4 @@ role:
 		echo "---\n# $(role) $$dirname\n" > ./roles/$(role)/$$dirname/main.yml ;\
 	done
 
-.PHONY: all, role, bootstrap
+.PHONY: all, role

@@ -1,7 +1,7 @@
 ---
 
 - name: Install golang via homebrew
-  homebrew:
+  community.general.homebrew:
     name: go
     state: present
   tags:

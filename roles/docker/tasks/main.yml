@@ -10,7 +10,7 @@
     - docker
 
 - name: Install docker homebrew packages
-  homebrew:
+  community.general.homebrew:
     name: "{{ item.name }}"
     install_options: "{{ item.install_options | default('') }}"
     state: latest

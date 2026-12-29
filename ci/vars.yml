@@ -1,0 +1,10 @@
+---
+# CI overrides: public HTTPS repos, trimmed package list.
+# Phase 2 widens this as roles are modernized.
+dotfiles_repo: "https://github.com/mtchavez/dotfiles.git"
+vimfiles_repo: "https://github.com/mtchavez/vimfiles.git"
+brew_cask_applications: []
+brew_base_packages:
+  - name: git
+  - name: jq
+  - name: ripgrep

@@ -40,7 +40,7 @@
     - asdf-plugin
 
 - name: Install ruby gems
-  gem:
+  community.general.gem:
     name: "{{ item }}"
   with_items: "{{ ruby_default_gems }}"
   ignore_errors: true

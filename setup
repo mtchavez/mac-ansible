@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# One command to provision this machine: ./setup [ansible-playbook args]
+# e.g. ./setup --tags brew
+#
+set -euo pipefail
+cd "$(dirname "$0")"
+
+[ "$(uname -s)" = Darwin ] || { echo "setup: macOS only for now" >&2; exit 1; }
+
+if ! command -v brew >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/brew ]; then
+  echo "----> Installing Homebrew"
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+fi
+eval "$(/opt/homebrew/bin/brew shellenv)"
+
+if ! command -v ansible-playbook >/dev/null 2>&1; then
+  echo "----> Installing ansible"
+  brew install ansible
+fi
+
+args=(--diff)
+# sudo prompt only when a human is at the keyboard
+if [ -t 0 ] && [ -z "${CI:-}" ]; then args+=(--ask-become-pass); fi
+
+ansible-galaxy collection install -r requirements.yml
+exec ansible-playbook "${args[@]}" mac-osx.yml "$@"

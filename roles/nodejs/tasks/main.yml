@@ -1,7 +1,7 @@
 ---
 
 - name: Install brew packages
-  homebrew:
+  community.general.homebrew:
     name: "{{ item.name }}"
     install_options: "{{ item.install_options | default('') }}"
     state: latest
@@ -49,7 +49,7 @@
   template:
     src: npmrc.j2
     dest: "{{ home_dir }}/.npmrc"
-    mode: 0755
+    mode: "0755"
   tags:
     - nodejs
     - npm

@@ -2,22 +2,25 @@
 
 Personal mac setup provisioned through Ansible
 
-## Requirements
-
-* Latest Xcode
-* Pip (installed in setup script if missing)
-* Ansible (installed in setup script if missing)
-* Homebrew (installed in setup script if missing)
-
 ## Installation
 
-- Clone repository
-- Run `make` to bootstrap the dependencies needed
-- Run `./script/provision mac-osx.yml`
-  - Any args to script are passed to the `ansible-playbook` command
-  - E.g. running only tasks tagged with `brew` `./script/provision mac-osx.yml --tags brew`
+```
+git clone https://github.com/mtchavez/mac-ansible && cd mac-ansible
+./setup
+```
 
-The `mac-osx.yml` playbook is then ran to provision everything.
+`./setup` installs Homebrew and Ansible if missing, then runs `mac-osx.yml`.
+Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
+
+## Verify
+
+`ansible-playbook verify.yml` asserts the expected commands and directories exist.
+
+## CI
+
+GitHub Actions lints (`yamllint`, `ansible-lint`) and provisions a fresh macOS
+runner with `./setup`, then runs `verify.yml`. CI overrides live in `ci/vars.yml`
+(public HTTPS repo URLs, trimmed packages) and cover a subset of roles for now.
 
 ## Roles
 
@@ -35,7 +38,3 @@ different install command to get your own setup.
 
 Same thing here as with the vimfiles role. It will pull from a repository and run
 an install command to setup any dotfiles or profile specific files.
-
-## Caveats
-
-- Uses homebrew installed python, setup with bootstrap script, to run ansible commands.

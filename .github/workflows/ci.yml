@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [master, v2]
+  pull_request:
+  schedule:
+    - cron: "0 9 * * 1" # weekly: catch upstream drift
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pipx install yamllint && pipx install ansible-lint
+      - run: yamllint .
+      - run: ansible-lint
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      # roles covered so far; Phase 2 widens this
+      CI_TAGS: base,shell,tmux,asdf,dotfiles
+    steps:
+      - uses: actions/checkout@v4
+      - name: Provision
+        run: ./setup -e @ci/vars.yml --tags "$CI_TAGS"
+      - name: Verify
+        run: ansible-playbook verify.yml -e @ci/vars.yml
+      - name: Idempotence (informational until roles are cleaned up in Phase 2)
+        continue-on-error: true
+        run: |
+          ./setup -e @ci/vars.yml --tags "$CI_TAGS" | tee second.log
+          grep -E 'changed=0 ' second.log
