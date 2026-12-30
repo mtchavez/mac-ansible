@@ -1,5 +1,5 @@
 ---
 
 dependencies:
-  - { role: asdf, tags: ["asdf", "asdf-plugin", "elixir"] }
+  - asdf
 

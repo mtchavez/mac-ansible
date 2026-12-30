@@ -35,8 +35,7 @@ jobs:
         run: ./setup -e @ci/vars.yml --tags "$CI_TAGS"
       - name: Verify
         run: ansible-playbook verify.yml -e @ci/vars.yml
-      - name: Idempotence (informational until roles are cleaned up in Phase 2)
-        continue-on-error: true
+      - name: Idempotence (second run must change nothing)
         run: |
           ./setup -e @ci/vars.yml --tags "$CI_TAGS" | tee second.log
           grep -E 'changed=0 ' second.log

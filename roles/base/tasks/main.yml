@@ -2,6 +2,7 @@
 
 - name: Update homebrew
   command: "brew update"
+  changed_when: false
   tags:
     - base
     - brew
@@ -48,6 +49,7 @@
 
 - name: Cleanup homebrew
   command: "brew cleanup -s"
+  changed_when: false
   ignore_errors: True
   tags:
     - base
