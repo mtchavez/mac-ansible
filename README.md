@@ -12,6 +12,14 @@ git clone https://github.com/mtchavez/mac-ansible && cd mac-ansible
 `./setup` installs Homebrew and Ansible if missing, then runs `mac-osx.yml`.
 Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
 
+## Brew profiles
+
+Packages live in `brew/<profile>.Brewfile`: `core`, `mac`, `mac-admin` (casks that
+ask for the admin password), `dev`, `gamedev`, `personal`, `mas` (App Store apps,
+needs a signed-in account). `brew_profiles` in `group_vars/all` picks which ones
+install; override per machine, e.g. `./setup -e '{"brew_profiles": ["core", "dev"]}'`.
+Apps already installed by hand are adopted, not reinstalled.
+
 ## Verify
 
 `ansible-playbook verify.yml` asserts the expected commands and directories exist.
@@ -20,7 +28,7 @@ Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
 
 GitHub Actions lints (`yamllint`, `ansible-lint`) and provisions a fresh macOS
 runner with `./setup`, then runs `verify.yml`. CI overrides live in `ci/vars.yml`
-(public HTTPS repo URLs, trimmed packages) and cover a subset of roles for now.
+(public HTTPS repo URLs, `core` profile only) and cover a subset of roles for now.
 
 ## Roles
 
