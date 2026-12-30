@@ -2,7 +2,6 @@
 brew "mlx-lm"
 brew "mpc"
 brew "mpd"
-brew "ollama"
 brew "rmpc"
 
 cask "anki"
