@@ -110,6 +110,5 @@ brew_cask_applications:
   - name: whatsapp
 brew_taps:
   - name: git-duet/tap
-  - name: homebrew/cask-versions
   - name: heroku/brew
   - name: hashicorp/tap

@@ -9,7 +9,7 @@
     - update
 
 - name: Install brew taps
-  homebrew_tap:
+  community.general.homebrew_tap:
     name: "{{ item.name }}"
     state: "{{ item.state | default('present') }}"
   with_items: "{{ brew_taps }}"
@@ -19,7 +19,7 @@
     - brew-tap
 
 - name: Install base homebrew packages
-  homebrew:
+  community.general.homebrew:
     name: "{{ item.name }}"
     install_options: "{{ item.install_options | default('') }}"
     state: latest

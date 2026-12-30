@@ -23,7 +23,7 @@
     - vimfiles
 
 - name: Install MacVim
-  homebrew:
+  community.general.homebrew:
     name: macvim
     install_options: "{{ macvim_install_options }}"
     state: present
@@ -32,7 +32,7 @@
     - brew
 
 - name: Install Neovim
-  homebrew:
+  community.general.homebrew:
     name: neovim/neovim/neovim
     state: latest
   tags:

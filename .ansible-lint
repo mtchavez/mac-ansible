@@ -1,0 +1,5 @@
+---
+# Start at the lowest bar so the baseline is green; raise as roles are cleaned up.
+profile: min
+exclude_paths:
+  - .github/
