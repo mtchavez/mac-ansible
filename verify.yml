@@ -7,8 +7,8 @@
   vars:
     verify_commands: [brew, git, jq, rg, fish, tmux]
     verify_paths:
-      - "{{ asdf_dir }}"
-      - "{{ dotfiles_dir }}"
+      - "{{ home_dir }}/.asdf"
+      - "{{ workspace_dir }}/dotfiles"
   environment:
     PATH: "{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
   tasks:
