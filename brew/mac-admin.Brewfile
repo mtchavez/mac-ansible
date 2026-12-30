@@ -2,7 +2,6 @@
 cask "duo-desktop"
 cask "gpg-suite"
 cask "macfuse"
-cask "microsoft-teams"
 cask "nordvpn"
 cask "virtualbox"
 cask "zoom"
