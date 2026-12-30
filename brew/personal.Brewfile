@@ -1,5 +1,4 @@
 # Music, media, games, and personal apps.
-brew "mlx-lm"
 brew "mpc"
 brew "mpd"
 brew "rmpc"
