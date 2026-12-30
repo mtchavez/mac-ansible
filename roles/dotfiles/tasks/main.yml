@@ -11,5 +11,9 @@
   command: "{{ dotfiles_install_cmd }}"
   args:
     chdir: "{{ dotfiles_dir }}"
+  environment:
+    NO_PULL: "1"
+  # rsync is idempotent but its output is not parsed; add a diff-based changed_when if drift detection is needed
+  changed_when: false
   tags:
     - dotfiles

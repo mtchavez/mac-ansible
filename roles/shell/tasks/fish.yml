@@ -25,10 +25,22 @@
     - shell
     - fish
 
-- name: Install fisherman packages
-  shell: "fisher install {{ shell_fisherman_packages | join(' ') }}"
+- name: List installed fisher plugins
+  shell: "fisher list"
   args:
     executable: "{{ shell_fish_path }}"
+  register: fisher_installed
+  changed_when: false
+  tags:
+    - shell
+    - fish
+    - packages
+
+- name: Install missing fisher plugins
+  shell: "fisher install {{ item }}"
+  args:
+    executable: "{{ shell_fish_path }}"
+  loop: "{{ shell_fisherman_packages | difference(fisher_installed.stdout_lines) }}"
   tags:
     - shell
     - fish
