@@ -77,8 +77,9 @@
     - mise
     - uv
 
+# --force takes over executables an earlier pipx install left in ~/.local/bin.
 - name: Install uv tools
-  ansible.builtin.command: "uv tool install {{ item }}"
+  ansible.builtin.command: "uv tool install --force {{ item }}"
   loop: "{{ mise_uv_tools }}"
   when: item not in (mise_uv_installed.stdout_lines | map('split', ' ') | map('first') | list)
   environment: "{{ mise_env }}"
