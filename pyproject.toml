@@ -1,0 +1,13 @@
+[project]
+name = "mac-ansible"
+version = "0.0.0"
+description = "Provision a machine with Ansible"
+requires-python = ">=3.12"
+# The full ansible package bundles community.general, so provisioning never needs Galaxy.
+dependencies = ["ansible"]
+
+[dependency-groups]
+dev = ["ansible-lint", "yamllint"]
+
+[tool.uv]
+package = false

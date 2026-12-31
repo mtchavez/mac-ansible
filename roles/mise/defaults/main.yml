@@ -9,7 +9,6 @@ mise_tools:
   go: latest
   rust: stable
   bun: latest
-  uv: latest
   # Shared CLIs
   bat: latest
   direnv: latest

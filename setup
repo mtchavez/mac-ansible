@@ -14,16 +14,14 @@ if ! command -v brew >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/brew ]; then
 fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
-if ! command -v ansible-playbook >/dev/null 2>&1; then
-  echo "----> Installing ansible"
-  brew install ansible
+if ! command -v uv >/dev/null 2>&1; then
+  echo "----> Installing uv"
+  brew install uv
 fi
 
 args=(--diff)
 # sudo prompt only when a human is at the keyboard
 if [ -t 0 ] && [ -z "${CI:-}" ]; then args+=(--ask-become-pass); fi
 
-# brew's ansible bundles community.general; only hit Galaxy if it's missing
-ansible-galaxy collection list community.general 2>/dev/null | grep -q community.general \
-  || ansible-galaxy collection install -r requirements.yml
-exec ansible-playbook "${args[@]}" mac-osx.yml "$@"
+# uv.lock pins ansible; the full ansible package bundles community.general
+exec uv run --locked --no-dev ansible-playbook "${args[@]}" mac-osx.yml "$@"
