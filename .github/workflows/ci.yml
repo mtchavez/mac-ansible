@@ -17,7 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install uv
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
       # the locked ansible package bundles community.general, so lint never needs Galaxy
       - run: uv run --locked yamllint .
       - run: uv run --locked ansible-lint --offline
