@@ -10,3 +10,10 @@
     - dotfiles
     - mise
     - vimfiles
+  post_tasks:
+    - name: Fail when brew profiles did not install
+      ansible.builtin.fail:
+        msg: "Brew profiles with errors: {{ brew_failed_profiles | join(', ') }}. Everything else was provisioned. Fix the errors above and rerun."
+      when: brew_failed_profiles | default([]) | length > 0
+      tags:
+        - always

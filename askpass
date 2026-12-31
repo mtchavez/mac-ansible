@@ -1,0 +1,3 @@
+#!/bin/sh
+# Used through SUDO_ASKPASS so Homebrew can run sudo without a terminal.
+printf '%s\n' "$SETUP_SUDO_PASSWORD"
