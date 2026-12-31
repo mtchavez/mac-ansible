@@ -1,5 +1,23 @@
 ---
 
+# Homebrew provides mise on macOS.
+- name: Download mise installer
+  ansible.builtin.get_url:
+    url: "{{ mise_install_url }}"
+    dest: "{{ home_dir }}/tmp/mise-install.sh"
+    mode: "0755"
+  when: ansible_facts['os_family'] != 'Darwin'
+  tags:
+    - mise
+
+- name: Install mise
+  ansible.builtin.command: "sh {{ home_dir }}/tmp/mise-install.sh"
+  args:
+    creates: "{{ home_dir }}/.local/bin/mise"
+  when: ansible_facts['os_family'] != 'Darwin'
+  tags:
+    - mise
+
 - name: Mise config dir
   ansible.builtin.file:
     path: "{{ home_dir }}/.config/mise"

@@ -1,0 +1,16 @@
+---
+
+# ansible runs from the uv environment, which has no apt bindings. The apt module
+# needs the system python, and ./setup installs python3-apt for it.
+- name: Install system packages
+  ansible.builtin.apt:
+    name: "{{ os_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  become: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  tags:
+    - base
+    - packages

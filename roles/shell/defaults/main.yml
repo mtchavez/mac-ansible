@@ -1,6 +1,5 @@
 ---
 shell_use_fish: true
-shell_fish_path: "{{ brew_bin }}/fish"
 shell_system_shells_path: /etc/shells
 shell_fish_functions_dir: "{{ home_dir}}/.config/fish/functions"
 shell_fisherman_url: "https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish"

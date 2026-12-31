@@ -1,71 +1,14 @@
 ---
 
-- name: Update homebrew
-  command: "brew update"
-  changed_when: false
+# include_tasks is dynamic: without tags here, --tags base skips the whole file.
+- ansible.builtin.include_tasks: "{{ ansible_facts['os_family'] | lower }}.yml"
   tags:
     - base
     - brew
     - brew-cask
-    - update
-
-- name: Check brew profiles
-  ansible.builtin.command: "brew bundle check --no-upgrade --file={{ brew_dir }}/{{ item }}.Brewfile"
-  register: brew_profile_check
-  changed_when: false
-  failed_when: false
-  loop: "{{ brew_profiles }}"
-  tags:
-    - base
-    - brew
-
-- name: Install brew profiles
-  ansible.builtin.command: "brew bundle install --no-upgrade --file={{ brew_dir }}/{{ item.item }}.Brewfile"
-  register: brew_profile_install
-  # A failing cask should not stop the rest of the setup. mac-osx.yml fails at the end.
-  failed_when: false
-  when: item.rc != 0
-  loop: "{{ brew_profile_check.results }}"
-  loop_control:
-    label: "{{ item.item }}"
-  tags:
-    - base
-    - brew
-
-- name: Show errors from brew profiles that failed
-  ansible.builtin.debug:
-    msg: "{{ (item.stdout_lines + item.stderr_lines) | select('match', '^(Error|sudo|curl|Installing .* failed)') | unique | list }}"
-  when: item.rc is defined and item.rc != 0
-  loop: "{{ brew_profile_install.results }}"
-  loop_control:
-    label: "{{ item.item.item }}"
-  tags:
-    - base
-    - brew
-
-- name: Record brew profiles that failed
-  ansible.builtin.set_fact:
-    brew_failed_profiles: "{{ brew_profile_install.results | rejectattr('rc', 'undefined') | rejectattr('rc', 'eq', 0) | map(attribute='item.item') | reject('eq', 'mas') | list }}"
-  tags:
-    - base
-    - brew
-
-- name: Warn when App Store installs failed
-  ansible.builtin.debug:
-    msg: "mas profile did not install. Sign in to the App Store and rerun."
-  when: brew_profile_install.results | selectattr('item.item', 'eq', 'mas') | selectattr('rc', 'defined') | rejectattr('rc', 'eq', 0) | list | length > 0
-  tags:
-    - base
-    - brew
-
-- name: Cleanup homebrew
-  command: "brew cleanup -s"
-  changed_when: false
-  ignore_errors: True
-  tags:
-    - base
-    - brew
     - cleanup
+    - packages
+    - update
 
 - name: ssh dir
   file:

@@ -55,5 +55,6 @@ mise_uv_tools:
 
 # Empty string skips zvm and Zig.
 mise_zig_version: "0.17.1"
+mise_install_url: "https://mise.run"
 mise_zvm_install_url: "https://www.zvm.app/install.sh"
 mise_zvm_dir: "{{ home_dir }}/.zvm"
