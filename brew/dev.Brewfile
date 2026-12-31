@@ -42,3 +42,5 @@ brew "taplo"
 brew "terraform-ls"
 brew "watchman"
 brew "wxwidgets"
+
+cask "container"
