@@ -13,4 +13,7 @@ role:
 		echo "---\n# $(role) $$dirname\n" > ./roles/$(role)/$$dirname/main.yml ;\
 	done
 
-.PHONY: all, role
+drift:
+	@uv run --locked --no-dev python drift.py
+
+.PHONY: all, role, drift

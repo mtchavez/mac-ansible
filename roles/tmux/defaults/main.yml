@@ -1,3 +1,4 @@
 ---
-# tmux defaults
 
+tmux_tpm_repo: "https://github.com/tmux-plugins/tpm.git"
+tmux_tpm_dir: "{{ home_dir }}/.tmux/plugins/tpm"

@@ -8,6 +8,8 @@
     verify_commands: [brew, git, jq, rg, fish, tmux, mise, node]
     verify_paths:
       - "{{ workspace_dir }}/dotfiles"
+      - "{{ home_dir }}/.config/fish/config.fish"
+      - "{{ home_dir }}/.tmux/plugins/tpm"
   environment: "{{ mise_env }}"
   tasks:
     - name: Command is on PATH
@@ -20,6 +22,12 @@
       register: verify_mise
       changed_when: false
       failed_when: verify_mise.stdout | trim | length > 0
+
+    - name: Read login shell
+      ansible.builtin.command: "dscl . -read /Users/{{ username }} UserShell"
+      register: verify_shell
+      changed_when: false
+      failed_when: brew_bin ~ '/fish' not in verify_shell.stdout
 
     - name: Path exists
       ansible.builtin.stat:
