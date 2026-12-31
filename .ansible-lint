@@ -3,3 +3,4 @@
 profile: min
 exclude_paths:
   - .github/
+  - .venv/
