@@ -35,7 +35,8 @@
     - fish
 
 - name: List installed fisher plugins
-  shell: "fisher list"
+  # fisher exits 1 when no plugin is installed yet, as on a fresh machine
+  shell: "fisher list; or true"
   args:
     executable: "{{ shell_fish_path }}"
   register: fisher_installed
