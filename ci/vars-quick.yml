@@ -3,6 +3,7 @@
 # full defaults, including the Ruby and Erlang builds that compile slowly.
 mise_tools:
   node: "24"
+  bun: latest
   jq: latest
   ripgrep: latest
 mise_bun_globals: [skills]
