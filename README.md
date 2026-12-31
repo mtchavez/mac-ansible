@@ -9,7 +9,7 @@ git clone https://github.com/mtchavez/mac-ansible && cd mac-ansible
 ./setup
 ```
 
-`./setup` installs Homebrew and Ansible if missing, then runs `mac-osx.yml`.
+`./setup` installs Homebrew and uv if missing, then runs `mac-osx.yml` with the Ansible version pinned in `uv.lock`.
 Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
 
 ## Brew profiles

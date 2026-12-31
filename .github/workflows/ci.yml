@@ -17,11 +17,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: pipx install yamllint && pipx install ansible-lint
-      # full `ansible` package bundles community.general; --offline keeps lint independent of Galaxy outages
-      - run: pipx inject ansible-lint ansible
-      - run: yamllint .
-      - run: ansible-lint --offline
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      # the locked ansible package bundles community.general, so lint never needs Galaxy
+      - run: uv run --locked yamllint .
+      - run: uv run --locked ansible-lint --offline
 
   macos:
     runs-on: macos-latest
@@ -36,7 +37,7 @@ jobs:
       - name: Provision
         run: ./setup $CI_VARS --tags "$CI_TAGS"
       - name: Verify
-        run: ansible-playbook verify.yml $CI_VARS
+        run: uv run --locked --no-dev ansible-playbook verify.yml $CI_VARS
       - name: Idempotence (second run must change nothing)
         run: |
           ./setup $CI_VARS --tags "$CI_TAGS" | tee second.log
