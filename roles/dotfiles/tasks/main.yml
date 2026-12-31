@@ -4,6 +4,8 @@
   git:
     repo: "{{ dotfiles_repo }}"
     dest: "{{ dotfiles_dir }}"
+    # Clone only. You work in this checkout, and a pull fails when it has local changes.
+    update: false
   tags:
     - dotfiles
 

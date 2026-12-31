@@ -4,6 +4,9 @@
   ansible.builtin.git:
     repo: "{{ vimfiles_repo }}"
     dest: "{{ vimfiles_dir }}"
+    # Clone only. You work in this checkout, and the installers rewrite tracked files
+    # (lazy-lock.json), so a pull would fail on every run after the first.
+    update: false
   tags:
     - vimfiles
 
