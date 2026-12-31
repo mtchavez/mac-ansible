@@ -22,12 +22,19 @@
 - name: Install brew profiles
   ansible.builtin.command: "brew bundle install --no-upgrade --file={{ brew_dir }}/{{ item.item }}.Brewfile"
   register: brew_profile_install
-  # App Store installs fail when nobody is signed in; warn instead of aborting.
-  failed_when: brew_profile_install.rc != 0 and item.item != 'mas'
+  # A failing cask should not stop the rest of the setup. mac-osx.yml fails at the end.
+  failed_when: false
   when: item.rc != 0
   loop: "{{ brew_profile_check.results }}"
   loop_control:
     label: "{{ item.item }}"
+  tags:
+    - base
+    - brew
+
+- name: Record brew profiles that failed
+  ansible.builtin.set_fact:
+    brew_failed_profiles: "{{ brew_profile_install.results | rejectattr('rc', 'undefined') | rejectattr('rc', 'eq', 0) | map(attribute='item.item') | reject('eq', 'mas') | list }}"
   tags:
     - base
     - brew

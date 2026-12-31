@@ -20,8 +20,15 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 
 args=(--diff)
-# sudo prompt only when a human is at the keyboard
-if [ -t 0 ] && [ -z "${CI:-}" ]; then args+=(--ask-become-pass); fi
+# Ask for the sudo password once, only when a human is at the keyboard.
+# Ansible reads it from the environment (group_vars/all), and Homebrew casks
+# that need sudo get it through the askpass helper, since neither has a terminal.
+if [ -t 0 ] && [ -z "${CI:-}" ]; then
+  read -rsp "Password for sudo: " SETUP_SUDO_PASSWORD
+  echo
+  printf '%s\n' "$SETUP_SUDO_PASSWORD" | sudo -S -v -p '' || { echo "setup: sudo rejected the password" >&2; exit 1; }
+  export SETUP_SUDO_PASSWORD SUDO_ASKPASS="$PWD/askpass"
+fi
 
 # uv.lock pins ansible; the full ansible package bundles community.general
 exec uv run --locked --no-dev ansible-playbook "${args[@]}" mac-osx.yml "$@"
