@@ -1,0 +1,59 @@
+---
+# Tool versions written to ~/.config/mise/config.toml. Keys are mise tool names.
+mise_tools:
+  # Language runtimes
+  node: "24"
+  ruby: "4"
+  erlang: "28"
+  elixir: "1.20.5-otp-28"
+  go: latest
+  rust: stable
+  bun: latest
+  uv: latest
+  # Shared CLIs
+  bat: latest
+  direnv: latest
+  eza: latest
+  fd: latest
+  fzf: latest
+  jq: latest
+  lazygit: latest
+  ripgrep: latest
+  starship: latest
+  # Go tools
+  golangci-lint: latest
+  gofumpt: latest
+  gotestsum: latest
+  staticcheck: latest
+  "go:github.com/go-delve/delve/cmd/dlv": latest
+  "go:github.com/onsi/ginkgo/v2/ginkgo": latest
+  "go:go.uber.org/mock/mockgen": latest
+  "go:golang.org/x/tools/cmd/goimports": latest
+  "go:golang.org/x/tools/gopls": latest
+  "go:golang.org/x/vuln/cmd/govulncheck": latest
+
+mise_default_gems:
+  - bundler
+  - bundler-audit
+  - rake
+  - reek
+  - ripper-tags
+  - rubocop
+  - solargraph
+
+mise_bun_globals:
+  - "@earendil-works/pi-coding-agent"
+  - ccstatusline
+  - mcp-workflowy
+  - opencode-ai
+  - pi-caveman
+  - skills
+
+mise_uv_tools:
+  - yamlfix
+  - mpd-now-playable
+
+# Empty string skips zvm and Zig.
+mise_zig_version: "0.17.1"
+mise_zvm_install_url: "https://www.zvm.app/install.sh"
+mise_zvm_dir: "{{ home_dir }}/.zvm"

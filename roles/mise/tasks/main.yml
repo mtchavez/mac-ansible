@@ -1,0 +1,129 @@
+---
+
+- name: Mise config dir
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/mise"
+    state: directory
+    mode: "0755"
+  tags:
+    - mise
+
+- name: Write mise config
+  ansible.builtin.template:
+    src: config.toml.j2
+    dest: "{{ home_dir }}/.config/mise/config.toml"
+    mode: "0644"
+  tags:
+    - mise
+
+- name: Write default gems
+  ansible.builtin.template:
+    src: default-gems.j2
+    dest: "{{ home_dir }}/.default-gems"
+    mode: "0644"
+  tags:
+    - mise
+
+# Left behind by asdf; its stale pins would shadow the mise config.
+- name: Remove asdf global tool versions
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.tool-versions"
+    state: absent
+  tags:
+    - mise
+
+- name: List missing mise tools
+  ansible.builtin.command: mise ls --missing
+  register: mise_missing
+  changed_when: false
+  environment: "{{ mise_env }}"
+  tags:
+    - mise
+
+- name: Install mise tools
+  ansible.builtin.command: mise install --yes
+  when: mise_missing.stdout | trim | length > 0
+  environment: "{{ mise_env | combine({'KERL_CONFIGURE_OPTIONS': '--without-javac'}) }}"
+  tags:
+    - mise
+
+- name: List bun globals
+  ansible.builtin.command: bun pm ls -g
+  register: mise_bun_installed
+  changed_when: false
+  failed_when: false
+  when: mise_bun_globals | length > 0
+  environment: "{{ mise_env }}"
+  tags:
+    - mise
+    - bun
+
+- name: Install bun globals
+  ansible.builtin.command: "bun add -g {{ item }}"
+  loop: "{{ mise_bun_globals }}"
+  when: (item ~ '@') not in mise_bun_installed.stdout
+  environment: "{{ mise_env }}"
+  tags:
+    - mise
+    - bun
+
+- name: List uv tools
+  ansible.builtin.command: uv tool list
+  register: mise_uv_installed
+  changed_when: false
+  when: mise_uv_tools | length > 0
+  environment: "{{ mise_env }}"
+  tags:
+    - mise
+    - uv
+
+- name: Install uv tools
+  ansible.builtin.command: "uv tool install {{ item }}"
+  loop: "{{ mise_uv_tools }}"
+  when: item not in (mise_uv_installed.stdout_lines | map('split', ' ') | map('first') | list)
+  environment: "{{ mise_env }}"
+  tags:
+    - mise
+    - uv
+
+- name: Download zvm installer
+  ansible.builtin.get_url:
+    url: "{{ mise_zvm_install_url }}"
+    dest: "{{ home_dir }}/tmp/zvm-install.sh"
+    mode: "0755"
+  when: mise_zig_version | length > 0
+  tags:
+    - mise
+    - zig
+
+- name: Install zvm
+  ansible.builtin.command: "bash {{ home_dir }}/tmp/zvm-install.sh"
+  args:
+    creates: "{{ mise_zvm_dir }}/self/zvm"
+  when: mise_zig_version | length > 0
+  tags:
+    - mise
+    - zig
+
+- name: Install Zig
+  ansible.builtin.command: "{{ mise_zvm_dir }}/self/zvm install {{ mise_zig_version }}"
+  args:
+    creates: "{{ mise_zvm_dir }}/{{ mise_zig_version }}"
+  when: mise_zig_version | length > 0
+  environment:
+    ZVM_INSTALL: "{{ mise_zvm_dir }}/self"
+  tags:
+    - mise
+    - zig
+
+# Only selects a version on a fresh install; never changes the one in use.
+- name: Select Zig
+  ansible.builtin.command: "{{ mise_zvm_dir }}/self/zvm use {{ mise_zig_version }}"
+  args:
+    creates: "{{ mise_zvm_dir }}/bin"
+  when: mise_zig_version | length > 0
+  environment:
+    ZVM_INSTALL: "{{ mise_zvm_dir }}/self"
+  tags:
+    - mise
+    - zig

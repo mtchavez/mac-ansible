@@ -5,17 +5,21 @@
   connection: local
   gather_facts: false
   vars:
-    verify_commands: [brew, git, jq, rg, fish, tmux]
+    verify_commands: [brew, git, jq, rg, fish, tmux, mise, node]
     verify_paths:
-      - "{{ home_dir }}/.asdf"
       - "{{ workspace_dir }}/dotfiles"
-  environment:
-    PATH: "{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
+  environment: "{{ mise_env }}"
   tasks:
     - name: Command is on PATH
       ansible.builtin.command: "which {{ item }}"
       changed_when: false
       loop: "{{ verify_commands }}"
+
+    - name: Mise has every configured tool installed
+      ansible.builtin.command: mise ls --missing
+      register: verify_mise
+      changed_when: false
+      failed_when: verify_mise.stdout | trim | length > 0
 
     - name: Path exists
       ansible.builtin.stat:
