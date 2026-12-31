@@ -9,43 +9,36 @@
     - brew-cask
     - update
 
-- name: Install brew taps
-  community.general.homebrew_tap:
-    name: "{{ item.name }}"
-    state: "{{ item.state | default('present') }}"
-  with_items: "{{ brew_taps }}"
+- name: Check brew profiles
+  ansible.builtin.command: "brew bundle check --no-upgrade --file={{ brew_dir }}/{{ item }}.Brewfile"
+  register: brew_profile_check
+  changed_when: false
+  failed_when: false
+  loop: "{{ brew_profiles }}"
   tags:
     - base
     - brew
-    - brew-tap
 
-- name: Install base homebrew packages
-  community.general.homebrew:
-    name: "{{ item.name }}"
-    install_options: "{{ item.install_options | default('') }}"
-    state: latest
-  with_items: "{{ brew_base_packages }}"
+- name: Install brew profiles
+  ansible.builtin.command: "brew bundle install --no-upgrade --file={{ brew_dir }}/{{ item.item }}.Brewfile"
+  register: brew_profile_install
+  # App Store installs fail when nobody is signed in; warn instead of aborting.
+  failed_when: brew_profile_install.rc != 0 and item.item != 'mas'
+  when: item.rc != 0
+  loop: "{{ brew_profile_check.results }}"
+  loop_control:
+    label: "{{ item.item }}"
   tags:
     - base
     - brew
-    - base-brew
 
-- name: Install brew cask applications
-  command: "brew install {{item.install_options | default('') }} {{ item.name }}"
-  # TODO: Figure out "Error no cask hydra" issue
-  # homebrew_cask:
-  #   name: "{{ item.name }}"
-  #   state: "{{ item.state | default('present') }}"
-  #   install_options: "{{ item.install_options | default('') }}"
-  # community.general.homebrew_cask:
-  #   state: "{{ item.state | default('present') }}"
-  #   install_options: "{{ item.install_options | default('') }}"
-  with_items: "{{ brew_cask_applications }}"
-  ignore_errors: True
+- name: Warn when App Store installs failed
+  ansible.builtin.debug:
+    msg: "mas profile did not install. Sign in to the App Store and rerun."
+  when: brew_profile_install.results | selectattr('item.item', 'eq', 'mas') | selectattr('rc', 'defined') | rejectattr('rc', 'eq', 0) | list | length > 0
   tags:
     - base
     - brew
-    - brew-cask
 
 - name: Cleanup homebrew
   command: "brew cleanup -s"

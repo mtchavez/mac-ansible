@@ -7,5 +7,7 @@ admin_group: "admin"
 workspace_dir: "{{ home_dir }}/workspace"
 documents_dir: "{{ home_dir }}/Documents"
 brew_bin: "/opt/homebrew/bin"
+brew_dir: "{{ playbook_dir }}/brew"
+brew_profiles: [core, mac, mac-admin, dev, gamedev, personal, mas]
 
 # vim: ft=yaml:

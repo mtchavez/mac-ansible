@@ -23,3 +23,19 @@
       register: verify_stat
       failed_when: not verify_stat.stat.exists
       loop: "{{ verify_paths }}"
+
+    - name: Brew profiles are fully installed
+      ansible.builtin.command: "brew bundle check --no-upgrade --file={{ brew_dir }}/{{ item }}.Brewfile"
+      changed_when: false
+      # App Store apps need a signed-in account.
+      failed_when: false
+      register: verify_brew
+      loop: "{{ brew_profiles }}"
+
+    - name: Brew profile check result
+      ansible.builtin.assert:
+        that: item.rc == 0
+        fail_msg: "Brewfile {{ item.item }} has missing entries: {{ item.stdout }}"
+      loop: "{{ verify_brew.results }}"
+      loop_control:
+        label: "{{ item.item }}"
