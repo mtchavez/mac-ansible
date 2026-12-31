@@ -1,4 +1,8 @@
 ---
 
+# include_tasks is dynamic: without tags here, --tags shell skips the whole file.
 - ansible.builtin.include_tasks: fish.yml
   when: shell_use_fish == True
+  tags:
+    - shell
+    - fish
