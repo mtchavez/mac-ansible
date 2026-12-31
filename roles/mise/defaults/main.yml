@@ -19,6 +19,7 @@ mise_tools:
   lazygit: latest
   ripgrep: latest
   starship: latest
+  zoxide: latest
   # Go tools
   golangci-lint: latest
   gofumpt: latest
