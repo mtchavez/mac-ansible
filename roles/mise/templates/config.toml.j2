@@ -1,0 +1,5 @@
+# Managed by ansible. Edit roles/mise/defaults/main.yml instead.
+[tools]
+{% for name, version in mise_tools.items() %}
+"{{ name }}" = "{{ version }}"
+{% endfor %}

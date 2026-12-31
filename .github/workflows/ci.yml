@@ -25,17 +25,19 @@ jobs:
 
   macos:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
-      # roles covered so far; Phase 2 widens this
-      CI_TAGS: base,shell,tmux,asdf,dotfiles
+      # Pull requests run a quick subset. The weekly run provisions the full
+      # toolset and the vimfiles role.
+      CI_TAGS: ${{ github.event_name == 'schedule' && 'base,shell,tmux,dotfiles,mise,vimfiles' || 'base,shell,tmux,dotfiles,mise' }}
+      CI_VARS: ${{ github.event_name == 'schedule' && '-e @ci/vars.yml' || '-e @ci/vars.yml -e @ci/vars-quick.yml' }}
     steps:
       - uses: actions/checkout@v4
       - name: Provision
-        run: ./setup -e @ci/vars.yml --tags "$CI_TAGS"
+        run: ./setup $CI_VARS --tags "$CI_TAGS"
       - name: Verify
-        run: ansible-playbook verify.yml -e @ci/vars.yml
+        run: ansible-playbook verify.yml $CI_VARS
       - name: Idempotence (second run must change nothing)
         run: |
-          ./setup -e @ci/vars.yml --tags "$CI_TAGS" | tee second.log
+          ./setup $CI_VARS --tags "$CI_TAGS" | tee second.log
           grep -E 'changed=0 ' second.log

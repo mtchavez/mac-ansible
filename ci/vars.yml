@@ -1,5 +1,3 @@
 ---
-# CI overrides: public HTTPS repos, core Brewfile profile only.
-dotfiles_repo: "https://github.com/mtchavez/dotfiles.git"
-vimfiles_repo: "https://github.com/mtchavez/vimfiles.git"
+# CI overrides shared by every run: only the core Brewfile profile.
 brew_profiles: [core]

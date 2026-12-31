@@ -1,0 +1,10 @@
+---
+# Pull request runs install a small mise toolset. The weekly run uses the
+# full defaults, including the Ruby and Erlang builds that compile slowly.
+mise_tools:
+  node: "24"
+  jq: latest
+  ripgrep: latest
+mise_bun_globals: []
+mise_uv_tools: []
+mise_zig_version: ""

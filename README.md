@@ -20,6 +20,13 @@ needs a signed-in account). `brew_profiles` in `group_vars/all` picks which ones
 install; override per machine, e.g. `./setup -e '{"brew_profiles": ["core", "dev"]}'`.
 Apps already installed by hand are adopted, not reinstalled.
 
+## Tools and runtimes
+
+`mise` manages language runtimes and developer CLIs.
+The versions live in `roles/mise/defaults/main.yml` and are written to `~/.config/mise/config.toml`.
+Bun globals, `uv tool` installs, and Zig through `zvm` are managed by the same role.
+Homebrew keeps system packages and GUI apps.
+
 ## Verify
 
 `ansible-playbook verify.yml` asserts the expected commands and directories exist.
@@ -28,7 +35,8 @@ Apps already installed by hand are adopted, not reinstalled.
 
 GitHub Actions lints (`yamllint`, `ansible-lint`) and provisions a fresh macOS
 runner with `./setup`, then runs `verify.yml`. CI overrides live in `ci/vars.yml`
-(public HTTPS repo URLs, `core` profile only) and cover a subset of roles for now.
+(`core` profile only, plus a small mise toolset on pull requests).
+The weekly run installs the full toolset and the vimfiles role.
 
 ## Roles
 
