@@ -1,15 +1,5 @@
 ---
 
-- name: Install tmux homebrew packages
-  community.general.homebrew:
-    name: "{{ item.name }}"
-    install_options: "{{ item.install_options | default('') }}"
-    state: latest
-  with_items: "{{ tmux_brew_packages }}"
-  tags:
-    - tmux
-    - brew
-
 - name: Install tpm
   git:
     repo: "{{ tmux_tpm_repo }}"

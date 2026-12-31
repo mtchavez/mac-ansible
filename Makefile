@@ -13,4 +13,8 @@ role:
 		echo "---\n# $(role) $$dirname\n" > ./roles/$(role)/$$dirname/main.yml ;\
 	done
 
-.PHONY: all, role
+drift:
+	@command -v uv >/dev/null || { echo "uv is missing: run ./setup first (or brew install uv)" >&2; exit 1; }
+	@uv run --locked --no-dev python drift.py
+
+.PHONY: all, role, drift

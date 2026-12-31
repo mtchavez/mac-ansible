@@ -29,7 +29,12 @@ Homebrew keeps system packages and GUI apps.
 
 ## Verify
 
-`ansible-playbook verify.yml` asserts the expected commands and directories exist.
+`uv run ansible-playbook verify.yml` asserts that the expected commands and directories exist, that fish is the login shell, that mise has every tool installed and that every brew profile is satisfied.
+
+## Drift
+
+`make drift` lists what is installed on this machine but missing from the repo: Homebrew formulae and casks, App Store apps, mise tools, bun globals and uv tools.
+It only reports and never uninstalls anything.
 
 ## CI
 

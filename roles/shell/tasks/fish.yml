@@ -8,6 +8,15 @@
     - shell
     - fish
 
+- name: Set fish as the login shell
+  ansible.builtin.user:
+    name: "{{ username }}"
+    shell: "{{ shell_fish_path }}"
+  become: yes
+  tags:
+    - shell
+    - fish
+
 - name: Ensure fish functions dir
   file:
     path: "{{ shell_fish_functions_dir }}"
@@ -26,7 +35,8 @@
     - fish
 
 - name: List installed fisher plugins
-  shell: "fisher list"
+  # fisher exits 1 when no plugin is installed yet, as on a fresh machine
+  shell: "fisher list; or true"
   args:
     executable: "{{ shell_fish_path }}"
   register: fisher_installed
