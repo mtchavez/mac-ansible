@@ -32,6 +32,17 @@
     - base
     - brew
 
+- name: Show errors from brew profiles that failed
+  ansible.builtin.debug:
+    msg: "{{ (item.stdout_lines + item.stderr_lines) | select('match', '^(Error|sudo|curl|Installing .* failed)') | unique | list }}"
+  when: item.rc is defined and item.rc != 0
+  loop: "{{ brew_profile_install.results }}"
+  loop_control:
+    label: "{{ item.item.item }}"
+  tags:
+    - base
+    - brew
+
 - name: Record brew profiles that failed
   ansible.builtin.set_fact:
     brew_failed_profiles: "{{ brew_profile_install.results | rejectattr('rc', 'undefined') | rejectattr('rc', 'eq', 0) | map(attribute='item.item') | reject('eq', 'mas') | list }}"
