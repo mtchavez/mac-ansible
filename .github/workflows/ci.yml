@@ -34,6 +34,9 @@ jobs:
       CI_VARS: ${{ github.event_name == 'schedule' && '-e @ci/vars.yml' || '-e @ci/vars.yml -e @ci/vars-quick.yml' }}
     steps:
       - uses: actions/checkout@v4
+      # A machine moving off pipx already has the tool's executable in ~/.local/bin
+      - name: Leave an old pipx executable behind
+        run: mkdir -p ~/.local/bin && touch ~/.local/bin/yamlfix
       - name: Provision
         run: ./setup $CI_VARS --tags "$CI_TAGS"
       - name: Verify
