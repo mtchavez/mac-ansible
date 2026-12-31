@@ -1,4 +1,5 @@
 # macOS only: GNU userland, Mac App Store CLI, and everyday GUI apps.
+brew "bash"
 brew "bash-completion"
 brew "coreutils"
 brew "findutils"
