@@ -19,6 +19,7 @@ mise_tools:
   glab: latest
   jq: latest
   lazygit: latest
+  "aqua:neovim/neovim": latest
   ripgrep: latest
   "aqua:joshmedeski/sesh": latest
   starship: latest

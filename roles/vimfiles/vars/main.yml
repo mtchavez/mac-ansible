@@ -2,4 +2,4 @@
 
 vimfiles_repo: "https://github.com/mtchavez/vimfiles.git"
 vimfiles_dir: "{{ workspace_dir }}/vimfiles"
-vimfiles_install_cmd: "./install.sh -u"
+vimfiles_install_cmd: "./install.sh -u -n"

@@ -10,7 +10,7 @@
   tags:
     - vimfiles
 
-# The installer installs neovim and plugins; node comes from the mise role.
+# Neovim and node come from the mise role, so the installer skips packages (-n).
 - name: Install vimfiles
   ansible.builtin.command: "{{ vimfiles_install_cmd }}"
   args:

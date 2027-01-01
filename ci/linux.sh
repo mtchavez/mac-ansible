@@ -20,7 +20,7 @@ fi
 cd "$HOME/mac-ansible"
 export PATH="$HOME/.local/bin:$PATH"
 vars=(-e @ci/vars-quick.yml)
-tags="base,shell,tmux,dotfiles,mise"
+tags="base,shell,tmux,dotfiles,mise,vimfiles"
 
 ./setup "${vars[@]}" --tags "$tags"
 uv run --locked --no-dev ansible-playbook verify.yml "${vars[@]}"
