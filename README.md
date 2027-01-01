@@ -9,8 +9,14 @@ git clone https://github.com/mtchavez/mac-ansible && cd mac-ansible
 ./setup
 ```
 
-`./setup` installs Homebrew and uv if missing, then runs `mac-osx.yml` with the Ansible version pinned in `uv.lock`.
+`./setup` installs Homebrew and uv if missing, then runs `site.yml` with the Ansible version pinned in `uv.lock`.
 Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
+
+Debian and Ubuntu work the same way.
+`./setup` installs git, curl, python3-apt and uv with apt and the uv installer, then runs the same playbook.
+System packages come from `vars/debian.yml` and mise is installed with its own installer.
+The vimfiles role is skipped on Debian for now.
+Per-OS values live in `vars/<os_family>.yml`.
 
 ## Brew profiles
 
@@ -38,15 +44,15 @@ It only reports and never uninstalls anything.
 
 ## CI
 
-GitHub Actions lints (`yamllint`, `ansible-lint`) and provisions a fresh macOS
-runner with `./setup`, then runs `verify.yml`. CI overrides live in `ci/vars.yml`
+GitHub Actions lints (`yamllint`, `ansible-lint`), provisions a fresh macOS
+runner with `./setup` and provisions fresh Debian and Ubuntu containers with `ci/linux.sh`, then runs `verify.yml` on each. CI overrides live in `ci/vars.yml`
 (`core` profile only, plus a small mise toolset on pull requests).
 The weekly run installs the full toolset and the vimfiles role.
 
 ## Roles
 
 Some roles are tied directly to my personal setup. If you are using this you could
-remove these roles from the `mac-osx.yml` playbook or override variables to get
+remove these roles from the `site.yml` playbook or override variables to get
 your own personal setup.
 
 ### Vimfiles

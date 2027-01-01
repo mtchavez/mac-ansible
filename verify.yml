@@ -3,51 +3,58 @@
 #   ansible-playbook verify.yml
 - hosts: localhost
   connection: local
-  gather_facts: false
+  gather_facts: true
+  gather_subset: [min]
+  vars_files:
+    - "vars/{{ ansible_facts['os_family'] | lower }}.yml"
   vars:
-    verify_commands: [brew, git, jq, rg, fish, tmux, mise, node]
     verify_paths:
       - "{{ workspace_dir }}/dotfiles"
       - "{{ home_dir }}/.config/fish/config.fish"
       - "{{ home_dir }}/.tmux/plugins/tpm"
-  environment: "{{ mise_env }}"
   tasks:
-    - name: Command is on PATH
-      ansible.builtin.command: "which {{ item }}"
-      changed_when: false
-      loop: "{{ verify_commands }}"
+    # environment is set here, not on the play, because the play-level value is
+    # read before vars/<os_family>.yml has loaded.
+    - environment: "{{ mise_env }}"
+      block:
+        - name: Command is on PATH
+          ansible.builtin.command: "which {{ item }}"
+          changed_when: false
+          loop: "{{ verify_commands }}"
 
-    - name: Mise has every configured tool installed
-      ansible.builtin.command: mise ls --missing
-      register: verify_mise
-      changed_when: false
-      failed_when: verify_mise.stdout | trim | length > 0
+        - name: Mise has every configured tool installed
+          ansible.builtin.command: mise ls --missing
+          register: verify_mise
+          changed_when: false
+          failed_when: verify_mise.stdout | trim | length > 0
 
-    - name: Read login shell
-      ansible.builtin.command: "dscl . -read /Users/{{ username }} UserShell"
-      register: verify_shell
-      changed_when: false
-      failed_when: brew_bin ~ '/fish' not in verify_shell.stdout
+        - name: Read login shell
+          ansible.builtin.shell: "{{ 'dscl . -read /Users/' ~ username ~ ' UserShell' if ansible_facts['os_family'] == 'Darwin' else 'getent passwd ' ~ username }}"
+          register: verify_shell
+          changed_when: false
+          failed_when: shell_fish_path not in verify_shell.stdout
 
-    - name: Path exists
-      ansible.builtin.stat:
-        path: "{{ item }}"
-      register: verify_stat
-      failed_when: not verify_stat.stat.exists
-      loop: "{{ verify_paths }}"
+        - name: Path exists
+          ansible.builtin.stat:
+            path: "{{ item }}"
+          register: verify_stat
+          failed_when: not verify_stat.stat.exists
+          loop: "{{ verify_paths }}"
 
-    - name: Brew profiles are fully installed
-      ansible.builtin.command: "brew bundle check --no-upgrade --file={{ brew_dir }}/{{ item }}.Brewfile"
-      changed_when: false
-      # App Store apps need a signed-in account.
-      failed_when: false
-      register: verify_brew
-      loop: "{{ brew_profiles }}"
+        - name: Brew profiles are fully installed
+          ansible.builtin.command: "brew bundle check --no-upgrade --file={{ brew_dir }}/{{ item }}.Brewfile"
+          changed_when: false
+          # App Store apps need a signed-in account.
+          failed_when: false
+          register: verify_brew
+          loop: "{{ brew_profiles }}"
+          when: ansible_facts['os_family'] == 'Darwin'
 
-    - name: Brew profile check result
-      ansible.builtin.assert:
-        that: item.rc == 0
-        fail_msg: "Brewfile {{ item.item }} has missing entries: {{ item.stdout }}"
-      loop: "{{ verify_brew.results }}"
-      loop_control:
-        label: "{{ item.item }}"
+        - name: Brew profile check result
+          ansible.builtin.assert:
+            that: item.rc == 0
+            fail_msg: "Brewfile {{ item.item }} has missing entries: {{ item.stdout }}"
+          loop: "{{ verify_brew.results | default([]) }}"
+          loop_control:
+            label: "{{ item.item }}"
+          when: ansible_facts['os_family'] == 'Darwin'

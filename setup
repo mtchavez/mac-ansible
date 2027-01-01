@@ -6,25 +6,55 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-[ "$(uname -s)" = Darwin ] || { echo "setup: macOS only for now" >&2; exit 1; }
+case "$(uname -s)" in
+  Darwin)
+    if ! command -v brew >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/brew ]; then
+      echo "----> Installing Homebrew"
+      /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    eval "$(/opt/homebrew/bin/brew shellenv)"
 
-if ! command -v brew >/dev/null 2>&1 && [ ! -x /opt/homebrew/bin/brew ]; then
-  echo "----> Installing Homebrew"
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-fi
-eval "$(/opt/homebrew/bin/brew shellenv)"
+    if ! command -v uv >/dev/null 2>&1; then
+      echo "----> Installing uv"
+      brew install uv
+    fi
+    ;;
+  Linux)
+    [ -r /etc/os-release ] && . /etc/os-release
+    case " ${ID:-} ${ID_LIKE:-} " in
+      *" debian "*|*" ubuntu "*) ;;
+      *) echo "setup: only macOS and Debian or Ubuntu are supported on this branch" >&2; exit 1 ;;
+    esac
 
-if ! command -v uv >/dev/null 2>&1; then
-  echo "----> Installing uv"
-  brew install uv
-fi
+    # git and curl fetch the repos and installers. The apt module needs python3-apt
+    # on the system python, because ansible itself runs from the uv environment.
+    packages=(ca-certificates curl git python3 python3-apt)
+    if ! dpkg -s "${packages[@]}" >/dev/null 2>&1; then
+      echo "----> Installing bootstrap packages"
+      sudo=""
+      [ "$(id -u)" -eq 0 ] || sudo="sudo"
+      $sudo apt-get update
+      $sudo apt-get install -y "${packages[@]}"
+    fi
+
+    export PATH="$HOME/.local/bin:$PATH"
+    if ! command -v uv >/dev/null 2>&1; then
+      echo "----> Installing uv"
+      curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+    fi
+    ;;
+  *)
+    echo "setup: unsupported OS $(uname -s)" >&2
+    exit 1
+    ;;
+esac
 
 args=(--diff)
 # Ask for the sudo password once, only when a human is at the keyboard.
 # Ansible reads it from the environment (group_vars/all), and Homebrew casks
 # that need sudo get it through the askpass helper, since neither has a terminal.
 # Homebrew drops every variable that does not start with HOMEBREW_, hence the name.
-if [ -t 0 ] && [ -z "${CI:-}" ]; then
+if [ -t 0 ] && [ -z "${CI:-}" ] && [ "$(id -u)" -ne 0 ]; then
   read -rsp "Password for sudo: " HOMEBREW_SETUP_SUDO_PASSWORD
   echo
   printf '%s\n' "$HOMEBREW_SETUP_SUDO_PASSWORD" | sudo -S -v -p '' || { echo "setup: sudo rejected the password" >&2; exit 1; }
@@ -32,4 +62,4 @@ if [ -t 0 ] && [ -z "${CI:-}" ]; then
 fi
 
 # uv.lock pins ansible; the full ansible package bundles community.general
-exec uv run --locked --no-dev ansible-playbook "${args[@]}" mac-osx.yml "$@"
+exec uv run --locked --no-dev ansible-playbook "${args[@]}" site.yml "$@"

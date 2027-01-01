@@ -7,9 +7,6 @@ admin_group: "admin"
 workspace_dir: "{{ home_dir }}/workspace"
 documents_dir: "{{ home_dir }}/Documents"
 ansible_become_password: "{{ lookup('env', 'HOMEBREW_SETUP_SUDO_PASSWORD') }}"
-brew_bin: "/opt/homebrew/bin"
-mise_env:
-  PATH: "{{ home_dir }}/.local/share/mise/shims:{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
 brew_dir: "{{ playbook_dir }}/brew"
 brew_profiles: [core, mac, mac-admin, dev, gamedev, personal, mas]
 

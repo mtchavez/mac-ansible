@@ -1,0 +1,7 @@
+---
+# Values that differ per OS. site.yml and verify.yml load vars/<os_family>.yml.
+brew_bin: "/opt/homebrew/bin"
+shell_fish_path: "{{ brew_bin }}/fish"
+mise_env:
+  PATH: "{{ home_dir }}/.local/share/mise/shims:{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
+verify_commands: [brew, git, jq, rg, fish, tmux, mise, node]

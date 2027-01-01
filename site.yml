@@ -1,0 +1,24 @@
+---
+
+- hosts: localhost
+  connection: local
+  gather_facts: true
+  gather_subset: [min]
+  vars_files:
+    - "vars/{{ ansible_facts['os_family'] | lower }}.yml"
+  roles:
+    - base
+    - shell
+    - tmux
+    - dotfiles
+    - mise
+    # vimfiles installs neovim with brew or pacman only. Debian has no path yet.
+    - role: vimfiles
+      when: ansible_facts['os_family'] != 'Debian'
+  post_tasks:
+    - name: Fail when brew profiles did not install
+      ansible.builtin.fail:
+        msg: "Brew profiles with errors: {{ brew_failed_profiles | join(', ') }}. Everything else was provisioned. Fix the errors above and rerun."
+      when: brew_failed_profiles | default([]) | length > 0
+      tags:
+        - always

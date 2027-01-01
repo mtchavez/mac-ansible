@@ -45,3 +45,17 @@ jobs:
         run: |
           ./setup $CI_VARS --tags "$CI_TAGS" | tee second.log
           grep -E 'changed=0 ' second.log
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:stable", "ubuntu:24.04"]
+    steps:
+      - uses: actions/checkout@v4
+      # Provisions a fresh image as a normal user with sudo, verifies it and
+      # reruns the playbook to check it changes nothing.
+      - name: Provision ${{ matrix.image }}
+        run: docker run --rm -v "$PWD:/src:ro" ${{ matrix.image }} bash /src/ci/linux.sh

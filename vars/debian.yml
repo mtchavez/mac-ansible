@@ -1,0 +1,24 @@
+---
+# Debian and Ubuntu. Counterpart of brew/core.Brewfile; mise provides the shared CLIs.
+# git-secrets, glab, gh and sesh are not in the Debian archive and are left out for now.
+# The compilers and libraries that mise needs to build Ruby and Erlang are added with the full toolset.
+mise_env:
+  PATH: "{{ home_dir }}/.local/bin:{{ home_dir }}/.local/share/mise/shims:{{ lookup('env', 'PATH') }}"
+shell_fish_path: /usr/bin/fish
+os_packages:
+  - build-essential
+  - ca-certificates
+  - curl
+  - fish
+  - git
+  - git-extras
+  - git-lfs
+  - moreutils
+  - ncdu
+  - rsync
+  - shellcheck
+  - tmux
+  - tree
+  - unzip
+  - wget
+verify_commands: [git, jq, rg, fish, tmux, mise, node]
