@@ -15,9 +15,12 @@ mise_tools:
   eza: latest
   fd: latest
   fzf: latest
+  gh: latest
+  glab: latest
   jq: latest
   lazygit: latest
   ripgrep: latest
+  "aqua:joshmedeski/sesh": latest
   starship: latest
   zoxide: latest
   # Go tools

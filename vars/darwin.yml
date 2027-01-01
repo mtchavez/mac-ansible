@@ -4,4 +4,4 @@ brew_bin: "/opt/homebrew/bin"
 shell_fish_path: "{{ brew_bin }}/fish"
 mise_env:
   PATH: "{{ home_dir }}/.local/share/mise/shims:{{ brew_bin }}:{{ lookup('env', 'PATH') }}"
-verify_commands: [brew, git, jq, rg, fish, tmux, mise, node]
+verify_commands: [brew, git, git-secrets, gh, glab, sesh, jq, rg, fish, tmux, mise, node]

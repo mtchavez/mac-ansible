@@ -6,6 +6,9 @@ mise_tools:
   bun: latest
   jq: latest
   ripgrep: latest
+  gh: latest
+  glab: latest
+  "aqua:joshmedeski/sesh": latest
 mise_bun_globals: [skills]
 mise_uv_tools: [yamlfix]
 mise_zig_version: ""
