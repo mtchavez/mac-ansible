@@ -1,0 +1,5 @@
+---
+# Homebrew provides git-secrets on macOS. Elsewhere it is built from source.
+base_git_secrets_repo: "https://github.com/awslabs/git-secrets.git"
+base_git_secrets_version: "1.3.0"
+base_git_secrets_dir: "{{ home_dir }}/.local/src/git-secrets"
