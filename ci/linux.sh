@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 #
-# Provision a fresh Debian or Ubuntu image the way a new machine would be.
+# Provision a fresh Debian, Ubuntu or Arch image the way a new machine would be.
 # Run as root inside the container, with this repository mounted at /src:
 #   docker run --rm -v "$PWD:/src:ro" debian:stable bash /src/ci/linux.sh
+# archlinux:latest works the same way.
 set -euxo pipefail
 
 if [ "$(id -u)" -eq 0 ]; then
-  apt-get update
-  apt-get install -y sudo
+  if command -v pacman >/dev/null 2>&1; then
+    pacman -Syu --noconfirm --needed sudo
+  else
+    apt-get update
+    apt-get install -y sudo
+  fi
   useradd --create-home --shell /bin/bash dev
   echo 'dev ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/dev
   # Without .git: a worktree's .git file points at a path outside the container.

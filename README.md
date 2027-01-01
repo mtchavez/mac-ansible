@@ -12,9 +12,10 @@ git clone https://github.com/mtchavez/mac-ansible && cd mac-ansible
 `./setup` installs Homebrew and uv if missing, then runs `site.yml` with the Ansible version pinned in `uv.lock`.
 Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
 
-Debian and Ubuntu work the same way.
-`./setup` installs git, curl, python3-apt and uv with apt and the uv installer, then runs the same playbook.
-System packages come from `vars/debian.yml` and mise is installed with its own installer.
+Debian, Ubuntu and Arch work the same way.
+`./setup` installs git, curl, python and uv with the system package manager and the uv installer, then runs the same playbook.
+On Arch, run it as a user with sudo, or as root.
+System packages come from `vars/debian.yml` or `vars/archlinux.yml` and mise is installed with its own installer.
 Neovim comes from mise on every platform, and the vimfiles role installs only its plugins.
 Per-OS values live in `vars/<os_family>.yml`.
 
@@ -45,7 +46,7 @@ It only reports and never uninstalls anything.
 ## CI
 
 GitHub Actions lints (`yamllint`, `ansible-lint`), provisions a fresh macOS
-runner with `./setup` and provisions fresh Debian and Ubuntu containers with `ci/linux.sh`, then runs `verify.yml` on each. CI overrides live in `ci/vars.yml`
+runner with `./setup` and provisions fresh Debian, Ubuntu and Arch containers with `ci/linux.sh`, then runs `verify.yml` on each. CI overrides live in `ci/vars.yml`
 (`core` profile only, plus a small mise toolset on pull requests).
 The weekly run installs the full toolset and the vimfiles role.
 

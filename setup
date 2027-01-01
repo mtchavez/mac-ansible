@@ -21,21 +21,29 @@ case "$(uname -s)" in
     ;;
   Linux)
     [ -r /etc/os-release ] && . /etc/os-release
+    sudo=""
+    [ "$(id -u)" -eq 0 ] || sudo="sudo"
     case " ${ID:-} ${ID_LIKE:-} " in
-      *" debian "*|*" ubuntu "*) ;;
-      *) echo "setup: only macOS and Debian or Ubuntu are supported on this branch" >&2; exit 1 ;;
+      *" debian "*|*" ubuntu "*)
+        # git and curl fetch the repos and installers. The apt module needs python3-apt
+        # on the system python, because ansible itself runs from the uv environment.
+        packages=(ca-certificates curl git python3 python3-apt)
+        if ! dpkg -s "${packages[@]}" >/dev/null 2>&1; then
+          echo "----> Installing bootstrap packages"
+          $sudo apt-get update
+          $sudo apt-get install -y "${packages[@]}"
+        fi
+        ;;
+      *" arch "*)
+        packages=(ca-certificates curl git python)
+        if ! pacman -Qi "${packages[@]}" >/dev/null 2>&1; then
+          echo "----> Installing bootstrap packages"
+          # Arch does not support installing after a database sync without upgrading.
+          $sudo pacman -Syu --needed --noconfirm "${packages[@]}"
+        fi
+        ;;
+      *) echo "setup: only macOS, Debian, Ubuntu and Arch are supported" >&2; exit 1 ;;
     esac
-
-    # git and curl fetch the repos and installers. The apt module needs python3-apt
-    # on the system python, because ansible itself runs from the uv environment.
-    packages=(ca-certificates curl git python3 python3-apt)
-    if ! dpkg -s "${packages[@]}" >/dev/null 2>&1; then
-      echo "----> Installing bootstrap packages"
-      sudo=""
-      [ "$(id -u)" -eq 0 ] || sudo="sudo"
-      $sudo apt-get update
-      $sudo apt-get install -y "${packages[@]}"
-    fi
 
     export PATH="$HOME/.local/bin:$PATH"
     if ! command -v uv >/dev/null 2>&1; then

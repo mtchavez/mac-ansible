@@ -1,0 +1,36 @@
+---
+
+# No update_cache: Arch does not support syncing the database without a full
+# upgrade. ./setup runs pacman -Syu when it installs the bootstrap packages.
+- name: Install system packages
+  community.general.pacman:
+    name: "{{ os_packages }}"
+    state: present
+  become: true
+  tags:
+    - base
+    - packages
+
+# Homebrew provides git-secrets on macOS. Elsewhere it is built from source.
+- ansible.builtin.import_tasks: git_secrets.yml
+  tags:
+    - base
+    - packages
+
+- name: Get git-extras
+  ansible.builtin.git:
+    repo: "{{ base_git_extras_repo }}"
+    dest: "{{ base_git_extras_dir }}"
+    version: "{{ base_git_extras_version }}"
+  tags:
+    - base
+    - packages
+
+- name: Install git-extras
+  ansible.builtin.command: "make install PREFIX={{ home_dir }}/.local"
+  args:
+    chdir: "{{ base_git_extras_dir }}"
+    creates: "{{ home_dir }}/.local/bin/git-extras"
+  tags:
+    - base
+    - packages

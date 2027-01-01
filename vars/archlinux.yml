@@ -1,0 +1,22 @@
+---
+# Arch Linux. Counterpart of vars/debian.yml; mise provides the shared CLIs.
+# git-secrets and git-extras are not in the repos, so the base role builds them from source.
+mise_env:
+  PATH: "{{ home_dir }}/.local/bin:{{ home_dir }}/.local/share/mise/shims:{{ lookup('env', 'PATH') }}"
+shell_fish_path: /usr/bin/fish
+os_packages:
+  - base-devel
+  - ca-certificates
+  - curl
+  - fish
+  - git
+  - git-lfs
+  - moreutils
+  - ncdu
+  - rsync
+  - shellcheck
+  - tmux
+  - tree
+  - unzip
+  - wget
+verify_commands: [git, git-extras, git-secrets, gh, glab, sesh, jq, rg, fish, tmux, nvim, mise, node]
