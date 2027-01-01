@@ -23,6 +23,7 @@ mise_tools:
   ripgrep: latest
   "aqua:joshmedeski/sesh": latest
   starship: latest
+  tree-sitter: latest
   zoxide: latest
   # Go tools
   golangci-lint: latest

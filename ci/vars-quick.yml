@@ -4,6 +4,7 @@
 mise_tools:
   node: "24"
   "aqua:neovim/neovim": latest
+  tree-sitter: latest
   bun: latest
   jq: latest
   ripgrep: latest
