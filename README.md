@@ -15,7 +15,7 @@ Extra args go to `ansible-playbook`, e.g. `./setup --tags brew`.
 Debian and Ubuntu work the same way.
 `./setup` installs git, curl, python3-apt and uv with apt and the uv installer, then runs the same playbook.
 System packages come from `vars/debian.yml` and mise is installed with its own installer.
-The vimfiles role is skipped on Debian for now.
+Neovim comes from mise on every platform, and the vimfiles role installs only its plugins.
 Per-OS values live in `vars/<os_family>.yml`.
 
 ## Brew profiles

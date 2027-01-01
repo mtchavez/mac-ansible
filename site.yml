@@ -12,9 +12,7 @@
     - tmux
     - dotfiles
     - mise
-    # vimfiles installs neovim with brew or pacman only. Debian has no path yet.
-    - role: vimfiles
-      when: ansible_facts['os_family'] != 'Debian'
+    - vimfiles
   post_tasks:
     - name: Fail when brew profiles did not install
       ansible.builtin.fail:

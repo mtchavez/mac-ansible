@@ -28,11 +28,7 @@ def run(*cmd):
 
 def brew():
     # Every profile counts, so an app kept in a profile you skip here is not drift.
-    # The vimfiles repo keeps its own Brewfile for the editor and its dependencies.
     files = sorted((root / "brew").glob("*.Brewfile"))
-    vimfiles = pathlib.Path.home() / "workspace/vimfiles/Brewfile"
-    if vimfiles.exists():
-        files.append(vimfiles)
     with tempfile.NamedTemporaryFile("w", suffix=".Brewfile") as merged:
         merged.write("\n".join(p.read_text() for p in files))
         merged.flush()

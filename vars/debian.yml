@@ -21,4 +21,4 @@ os_packages:
   - tree
   - unzip
   - wget
-verify_commands: [git, git-secrets, gh, glab, sesh, jq, rg, fish, tmux, mise, node]
+verify_commands: [git, git-secrets, gh, glab, sesh, jq, rg, fish, tmux, nvim, mise, node]
