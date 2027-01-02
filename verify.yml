@@ -5,13 +5,14 @@
   connection: local
   gather_facts: true
   gather_subset: [min]
-  vars_files:
-    - "vars/{{ ansible_facts['os_family'] | lower }}.yml"
   vars:
     verify_paths:
       - "{{ workspace_dir }}/dotfiles"
       - "{{ home_dir }}/.config/fish/config.fish"
       - "{{ home_dir }}/.tmux/plugins/tpm"
+  pre_tasks:
+    - name: Load per-OS variables
+      ansible.builtin.include_vars: "vars/{{ ansible_facts['os_family'] | lower }}.yml"
   tasks:
     # environment is set here, not on the play, because the play-level value is
     # read before vars/<os_family>.yml has loaded.
