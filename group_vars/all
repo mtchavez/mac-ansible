@@ -6,6 +6,8 @@ staff_group: "staff"
 admin_group: "admin"
 workspace_dir: "{{ home_dir }}/workspace"
 documents_dir: "{{ home_dir }}/Documents"
+# Use the uv environment python without discovery, which warns about it.
+ansible_python_interpreter: "{{ ansible_playbook_python }}"
 ansible_become_password: "{{ lookup('env', 'HOMEBREW_SETUP_SUDO_PASSWORD') }}"
 brew_dir: "{{ playbook_dir }}/brew"
 brew_profiles: [core, mac, mac-admin, dev, gamedev, personal, mas]

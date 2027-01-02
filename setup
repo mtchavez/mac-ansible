@@ -69,5 +69,7 @@ if [ -t 0 ] && [ -z "${CI:-}" ] && [ "$(id -u)" -ne 0 ]; then
   export HOMEBREW_SETUP_SUDO_PASSWORD SUDO_ASKPASS="$PWD/askpass"
 fi
 
-# uv.lock pins ansible; the full ansible package bundles community.general
+# uv.lock pins ansible; the full ansible package bundles community.general.
+# Ansible imports cryptography's DSA support and warns about its deprecation.
+export PYTHONWARNINGS="ignore:DSA is deprecated"
 exec uv run --locked --no-dev ansible-playbook "${args[@]}" site.yml "$@"
