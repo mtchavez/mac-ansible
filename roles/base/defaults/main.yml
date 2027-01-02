@@ -3,3 +3,7 @@
 base_git_secrets_repo: "https://github.com/awslabs/git-secrets.git"
 base_git_secrets_version: "1.3.0"
 base_git_secrets_dir: "{{ home_dir }}/.local/src/git-secrets"
+# Arch has git-extras only in the AUR.
+base_git_extras_repo: "https://github.com/tj/git-extras.git"
+base_git_extras_version: "7.5.0"
+base_git_extras_dir: "{{ home_dir }}/.local/src/git-extras"

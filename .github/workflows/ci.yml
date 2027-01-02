@@ -52,7 +52,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["debian:stable", "ubuntu:24.04"]
+        image: ["debian:stable", "ubuntu:24.04", "archlinux:latest"]
     steps:
       - uses: actions/checkout@v4
       # Provisions a fresh image as a normal user with sudo, verifies it and
