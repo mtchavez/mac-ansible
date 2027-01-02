@@ -2,7 +2,7 @@
 shell_use_fish: true
 shell_system_shells_path: /etc/shells
 shell_fish_functions_dir: "{{ home_dir}}/.config/fish/functions"
-shell_fisherman_url: "https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish"
+shell_fisherman_url: "https://raw.githubusercontent.com/jorgebucaran/fisher/5.1.0/functions/fisher.fish"
 shell_fisherman_fish_config: "{{ shell_fish_functions_dir}}/fisher.fish"
 shell_fisherman_packages:
   - jorgebucaran/fisher

@@ -4,8 +4,12 @@
   connection: local
   gather_facts: true
   gather_subset: [min]
-  vars_files:
-    - "vars/{{ ansible_facts['os_family'] | lower }}.yml"
+  pre_tasks:
+    # vars_files load before facts exist, which warns. include_vars runs after.
+    - name: Load per-OS variables
+      ansible.builtin.include_vars: "vars/{{ ansible_facts['os_family'] | lower }}.yml"
+      tags:
+        - always
   roles:
     - base
     - shell
